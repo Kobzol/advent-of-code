@@ -19,6 +19,13 @@ impl Position2D {
         }
     }
 
+    pub fn row(&self) -> isize {
+        self.row
+    }
+    pub fn col(&self) -> isize {
+        self.col
+    }
+
     pub fn urow(&self) -> usize {
         self.row.try_into().unwrap()
     }
@@ -34,27 +41,39 @@ impl Position2D {
     }
 
     pub fn up(&self) -> Position2D {
+        self.up_n(1)
+    }
+    pub fn up_n(&self, n: isize) -> Position2D {
         Position2D {
-            row: self.row - 1,
+            row: self.row - n,
             col: self.col,
         }
     }
     pub fn down(&self) -> Position2D {
+        self.down_n(1)
+    }
+    pub fn down_n(&self, n: isize) -> Position2D {
         Position2D {
-            row: self.row + 1,
+            row: self.row + n,
             col: self.col,
         }
     }
     pub fn left(&self) -> Position2D {
+        self.left_n(1)
+    }
+    pub fn left_n(&self, n: isize) -> Position2D {
         Position2D {
             row: self.row,
-            col: self.col - 1,
+            col: self.col - n,
         }
     }
     pub fn right(&self) -> Position2D {
+        self.right_n(1)
+    }
+    pub fn right_n(&self, n: isize) -> Position2D {
         Position2D {
             row: self.row,
-            col: self.col + 1,
+            col: self.col + n,
         }
     }
 
