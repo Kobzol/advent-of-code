@@ -41,6 +41,30 @@ impl Grid {
         items
     }
 
+    pub fn top_left(&self) -> Position2D {
+        Position2D::new(0, 0)
+    }
+
+    pub fn top_right(&self) -> Position2D {
+        Position2D::new(0, self.last_col() as isize)
+    }
+
+    pub fn bottom_left(&self) -> Position2D {
+        Position2D::new(self.last_row() as isize, 0)
+    }
+
+    pub fn bottom_right(&self) -> Position2D {
+        Position2D::new(self.last_row() as isize, self.last_col() as isize)
+    }
+
+    pub fn last_col(&self) -> usize {
+        self.width().checked_sub(1).unwrap()
+    }
+
+    pub fn last_row(&self) -> usize {
+        self.height().checked_sub(1).unwrap()
+    }
+
     pub fn transpose(self) -> Self {
         let mut rows = vec![vec![b' '; self.height()]; self.width()];
         for (pos, item) in self.items() {
@@ -104,7 +128,10 @@ impl Grid {
         positions
     }
 
-    pub fn neighbour_positions_4<P: Into<Position2D>>(&self, pos: P) -> Vec<Position2D> {
+    pub fn neighbour_positions_4<P: Into<Position2D>>(
+        &self,
+        pos: P,
+    ) -> impl Iterator<Item = Position2D> {
         const DIRS: [Position2D; 4] = [
             Position2D::new(0, 1),
             Position2D::new(1, 0),
@@ -112,14 +139,14 @@ impl Grid {
             Position2D::new(-1, 0),
         ];
         let pos = pos.into();
-        let mut positions = vec![];
-        for dir in DIRS {
+        DIRS.into_iter().filter_map(move |dir| {
             let new_pos = pos + dir;
             if self.get(new_pos).is_some() {
-                positions.push(new_pos);
+                Some(new_pos)
+            } else {
+                None
             }
-        }
-        positions
+        })
     }
 
     pub fn for_each<F: FnMut(Position2D, u8)>(&self, mut f: F) {
@@ -139,6 +166,25 @@ impl Grid {
         items
     }
 
+    pub fn items_iter(&self) -> impl Iterator<Item = (Position2D, u8)> {
+        let mut row = 0;
+        let mut col = 0;
+        std::iter::from_fn(move || {
+            if row >= self.height() as isize {
+                return None;
+            }
+            let pos = Position2D { row, col };
+            let ret = (pos, self.get_force(pos));
+            col += 1;
+            if col == self.width() as isize {
+                col = 0;
+                row += 1;
+            }
+
+            Some(ret)
+        })
+    }
+
     pub fn positions(&self) -> Vec<Position2D> {
         let mut positions = vec![];
         self.for_each(|position, _| {
@@ -147,13 +193,12 @@ impl Grid {
         positions
     }
 
-    pub fn find_pos(&self, c: u8) -> Position2D {
+    pub fn find_pos(&self, c: u8) -> Option<Position2D> {
         self.items()
             .iter()
             .filter(|(_, item)| *item == c)
             .map(|(pos, _)| *pos)
             .next()
-            .unwrap()
     }
 
     pub fn contains_pos<P: Into<Position2D>>(&self, pos: P) -> bool {
