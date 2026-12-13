@@ -107,3 +107,7 @@ pub fn progress_bar<I: Iterator<Item = T> + ExactSizeIterator, T>(
         .unwrap(),
     )
 }
+
+pub fn to_char(c: u8) -> char {
+    char::from_u32(c as u32).unwrap()
+}
